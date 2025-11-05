@@ -1,0 +1,156 @@
+/* Make entire content centered */
+body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-top: 130px; /* spacing for fixed logout button */
+    font-family: 'Poppins', sans-serif;
+    background-color: #000;
+    color: #fff;
+    margin: 0;
+    overflow-x: hidden;
+    position: relative;
+  }
+  
+  /* Background image blur effect */
+  .background-image {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 100vh;
+    width: 100%;
+    background: url('./images/front.jpg') center center no-repeat;
+    background-size: cover;
+    filter: blur(10px);
+    opacity: 0.7;
+    z-index: -1;
+  }
+  
+  /* Logout Button */
+  .logout {
+    position: fixed;
+    top: 20px;
+    right: 30px;
+    background-color: #444;
+    color: #fff;
+    padding: 10px 18px;
+    border-radius: 50px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    z-index: 10;
+    transition: background-color 0.3s ease, transform 0.3s ease;
+  }
+  
+  .logout:hover {
+    background-color: #888;
+    transform: scale(1.05);
+  }
+  
+  /* Page title */
+  h1 {
+    font-size: 2.5rem;
+    margin-bottom: 30px;
+    color: #f1c40f;
+    text-shadow: 1px 1px 4px rgba(0, 0, 0, 0.6);
+  }
+  
+  /* Section Styling */
+  #pendingOrdersSection,
+  #deliveredOrdersSection {
+    width: 90%;
+    max-width: 1000px;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 16px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(10px);
+    padding: 30px;
+    margin-bottom: 30px;
+  }
+  
+  /* Section Titles */
+  h2 {
+    color: #f9f5f5;
+    margin-bottom: 20px;
+    font-size: 1.6rem;
+    text-align: center;
+  }
+  
+  /* Order Card Styles */
+  .order-card {
+    background: rgba(255, 255, 255, 0.08);
+    padding: 20px;
+    margin-bottom: 20px;
+    border-radius: 12px;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+    backdrop-filter: blur(6px);
+    transition: transform 0.3s ease;
+  }
+  
+  .order-card:hover {
+    transform: scale(1.02);
+  }
+  
+  .order-card p {
+    margin: 8px 0;
+  }
+  
+  /* Buttons */
+  .order-actions {
+    margin-top: 15px;
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    flex-wrap: wrap;
+  }
+  
+  .complete-btn, .delete-btn {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 50px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+  }
+  
+  .complete-btn {
+    background-color: #2e302e;
+    color: white;
+  }
+  
+  .complete-btn:hover {
+    background-color: #0a0a0a;
+  }
+  
+  .delete-btn {
+    background-color: #3e3c3c;
+    color: white;
+  }
+  
+  .delete-btn:hover {
+    background-color: #121212;
+  }
+  
+  /* Responsive */
+  @media (max-width: 768px) {
+    h1 {
+      font-size: 2rem;
+    }
+  
+    h2 {
+      font-size: 1.4rem;
+    }
+  
+    .logout {
+      top: 15px;
+      right: 20px;
+      padding: 8px 14px;
+      font-size: 0.9rem;
+    }
+  
+    #pendingOrdersSection,
+    #deliveredOrdersSection {
+      padding: 20px;
+    }
+  }
+  

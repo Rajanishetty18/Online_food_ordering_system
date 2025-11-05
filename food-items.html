@@ -1,0 +1,216 @@
+/* food-items.html */
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Food Items</title>
+    <link rel="stylesheet" href="food-items.css">
+</head>
+
+<body>
+    <div class="background-image"></div>
+    <div class="navbar">
+        <a href="home.html" class="nav-link">Home</a>
+        <a href="categories.html" class="nav-link">Categories</a>
+        <a href="cart.html" class="nav-link">Cart</a>
+        <a href="login.html" class="nav-link" id="logoutBtn">Logout</a>
+    </div>
+
+    <div class="container">
+        <h2>Food Items - <span id="categoryName"></span></h2>
+        <div class="food-items-list" id="foodItemsContainer"></div>
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const urlParams = new URLSearchParams(window.location.search);
+            const category = urlParams.get('category');
+            document.getElementById('categoryName').textContent = category;
+
+            const foodItems = {
+                Beverages: [
+                    { name: "Buttermilk", image: "images/Buttermilk.jpg", price: 30 },
+                     { name: "Tea", image: "images/Tea.jpg", price: 20 },
+                     { name: "Iced Tea", image: "images/iced tea.jpg", price: 25 },
+                     { name: "Filter Coffee", image: "images/FilterCoffee.jpg", price: 50 },
+                     { name: "Green Tea", image: "images/green_tea.webp", price: 30 },
+                     { name: "Dalgon Cofee", image: "images/Dalgon_coffee.webp", price: 80 },
+                     { name: "Lassi", image: "images/Lassi.webp", price: 55 },
+                     { name: "Masala Chai", image: "images/Masala_Chai.webp", price: 50 },
+                     { name: "Mango Juice", image: "images/Mango Juice.webp", price: 50 },
+                     { name: "Lemon Tea", image: "images/lemon tea.jpg", price: 30 },
+                     { name: "Sugarcane_Juice", image: "images/sugarcane juice.jpeg.jpg", price: 80 },
+                     { name: "Watermelon_Juice", image: "images/watermelon-juice.jpg", price: 55 },
+                     { name: "Black_Tea", image: "images/black tea.png", price: 50 },
+                     { name: "Jal_Jeera", image: "images/jal jeera.jpeg.jpg", price: 50 }
+                    
+                ],
+                Desserts: [
+                    { name: "Cheesecake", image: "images/cheesecake.jpg", price: 50 },
+                    { name: "Gulab Jamoon", image: "images/Gulab Jamoon.jpg", price: 50 },
+                    { name: "Carrot Halwa", image: "images/Carrot Halva.jpg", price: 60 },
+                    { name: "chocolate-avocado-mousse", image: "images/chocolate-avocado-mousse.jpg", price: 50 },
+                    { name: "Choclate_Pudding", image: "images/hocolate-pudding.webp", price: 50 },
+                    { name: "fruit-custard", image: "images/fruit-custard-1.jpg", price: 60 },
+                    { name: "mango-cheese-cake", image: "images/mango-cheese-cake.webp", price: 60 },
+                    { name: "bread-and-butter-pudding", image: "images/bread-and-butter-pudding.jpg", price: 50 },
+                    { name: "carrot-cake", image: "images/carrot-cake.jpg", price: 60 },
+                    { name: "golden-syrup-dumplings", image: "images/golden-syrup-dumplings.jpeg", price: 60 },
+                    { name: "Red Velvet Cake", image: "images/Red Velvet Cake.jpeg.jpg", price: 50 },
+                    { name: "kheer", image: "images/kheer.jpg", price: 60 },
+                    { name: "Ras Malai", image: "images/Ras Malai.jpg", price: 60 },
+                    { name: "Fruit Salad", image: "images/Fruit Salad.jpg", price: 50 },
+                    { name: "Rasgulla", image: "images/Rasgulla.jpg", price: 60 },
+                    { name: "Brownie", image: "images/Brownie.jpg", price: 60 }
+                ],
+                Breakfast: [
+                    { name: "Dosa", image: "images/Dosa.jpg", price: 20 },
+                    { name: "Puri Bhaji", image: "images/Puri_Bhaji.webp", price: 30 },
+                    { name: "Aloo Paratha", image: "images/aloo-paratha.jpg", price: 50 },
+                    { name: "Upma", image: "images/Upma.jpg", price: 30 },
+                    { name: "Idli_sambhar", image: "images/idli sambhar.jpeg", price: 20 },
+                    { name: "Masala_Dosa", image: "images/Masala_Dosa.jpeg", price: 30 },
+                    { name: "Poha", image: "images/Poha.jpeg", price: 50 },
+                    { name: "Pongal", image: "images/Pongal.jpeg", price: 30 },
+                    { name: "Rava_Dosa", image: "images/Rava_dosa.jpeg", price: 50 },
+                    { name: "Vada Sambhar", image: "images/vada sambar.jpg", price: 30 },
+                    { name: "Bisi-Bele-Bath", image: "images/bisi-bele-bath.jpg", price: 30 },
+                    { name: "Sabudana_Kichdi", image: "images/sabudana-khichdi.jpg", price: 30 },
+                    { name: "Vegetable_Pulao", image: "images/vegetable pulao.JPG", price: 30 }
+                ],
+                fastfood: [
+                    { name: "Momos", image: "images/Momos.jpg", price: 80 },
+                    { name: "Pav Bhaji", image: "images/PavBhaji.jpg", price: 65 },
+                    { name: "Samosa", image: "images/Samosa.webp", price: 20 },
+                    { name: "Vadapav", image: "images/Vadapav.jpg", price: 20 },
+                    { name: "Paneer_Burger", image: "images/Momos.jpg", price: 80 },
+                    { name: "Paneer_Tikka_Sandwich", image: "images/Paneer Tikka Sandwich.jpg", price: 65 },
+                    { name: "BBQ_Chicken_Wings", image: "images/BBQ Chicken Wings.jpg", price: 20 },
+                    { name: "Aloo_Tikki_Burger", image: "images/Aloo Tikki Burger.jpg", price: 20 },
+                    { name: "Tacos", image: "images/Tacos.jpg", price: 80 },
+                    { name: "Shawarma", image: "images/Shawarma.jpg", price: 65 },
+                    { name: "Schezwan Noodles", image: "images/Schezwan Noodles.jpg", price: 20 },
+                    { name: "Dabeli", image: "images/Dabeli.jpg", price: 20 }
+                
+                ],
+                snacks: [
+                    { name: "Spring Roll", image: "images/Spring Roll.jpg", price: 30 },
+                    { name: "Aloo Tikki", image: "images/Aloo Tikki.jpg", price: 25 },
+                    { name: "Pani Puri", image: "images/Pani-Puri.webp", price: 20 },
+                    { name: "French Fries", image: "images/French Fries.webp", price: 80 },
+                    { name: "Cheese_Ball", image: "images/Cheese Balls.jpg", price: 30 },
+                    { name: "Cutlet", image: "images/Cutlets.jpg", price: 25 },
+                    { name: "Dhokla", image: "images/Dhokla.jpg", price: 20 },
+                    { name: "Sev_Puri", image: "images/Sev Puri.jpg", price: 80 },
+                    { name: "Bhel_Puri", image: "images/Bhel Puri.jpg", price: 30 },
+                    { name: "Masala_vada", image: "images/Masala Vada.jpg", price: 25 },
+                    { name: "Mysore_Bonda", image: "images/Mysore Bonda.jpg", price: 20 },
+                    { name: "Potato_Fingers", image: "images/Potato Fingers.jpg", price: 80 }
+                ],
+                Indiancuisine: [
+                    { name: "Chole (Chana Masala)", image: "images/Chole (Chana Masala).jpg", price: 90 },
+                    { name: "Butter Paneer Masala", image: "images/butter-paneer-masala.jpg", price: 105 },
+                    { name: "Butter Chicken", image: "images/ButterChicken.jpg", price: 200 },
+                    { name: "Hyderabadi Biryani", image: "images/Hyd Biryani.jpg", price: 210 },
+                    { name: "Fish Curry Rice", image: "images/Fish Curry.jpg", price: 90 },
+                    { name: "Dal Makhani", image: "images/Dal Makhani.jpg", price: 105 },
+                    { name: "Veg Biryani", image: "images/Veg Biryani.jpg", price: 200 },
+                    { name: "Chole Bhature", image: "images/Chole Bhature.jpg", price: 210 },
+                    { name: "Kashmiri Pulao", image: "images/Kashmiri Pulao.jpg", price: 90 },
+                    { name: "Prawn Biryani", image: "images/Prawn Biryani.jpg", price: 105 },
+                    { name: "Vegetable Kurma", image: "images/Vegetable Kurma.jpg", price: 200 },
+                    { name: "Kadhi Chawal", image: "images/Kadhi Chawal.jpg", price: 210 }
+                    
+
+                ],
+                Italiancuisine: [
+                    { name: "Margherita Pizza", image: "images/Margherita-Pizza.webp", price: 150 },
+                    { name: "Lasagna", image: "images/Lasagna.jpg", price: 150 },
+                    { name: "Hawaiian Pizza", image: "images/Hawaiian-Pizza.jpg", price: 200 },
+                    { name: "Penne Arrabiata", image: "images/Penne-arrabiata.jpg", price: 150 },
+                    { name: "Tortellini", image: "images/Tortellini.jpg", price: 150 },
+                    { name: "Crostini", image: "images/Crostini.jpg", price: 150 },
+                    { name: "Pepperoni Pizza", image: "images/Pepperoni Pizza.jpg", price: 200 },
+                    { name: "Carbonara", image: "images/Carbonara.jpg", price: 150 },
+                    { name: "Ravioli", image: "images/Ravioli.jpg", price: 150 },
+                    { name: "Spaghetti Bolognese", image: "images/Spaghetti Bolognese.jpg", price: 150 },
+                    { name: "Pizza Capricciosa", image: "images/Pizza Capricciosa.jpg", price: 200 },
+                    { name: "Pasta alla Norma", image: "images/Pasta alla Norma.jpg", price: 150 }
+                
+                ],
+                healthyoption: [
+                    { name: "Avocado Toast with Poached Eggs", image: "images/Avocado Toast with Poached Eggs.jpg", price: 80 },
+                    { name: "Grilled Chicken Salad", image: "images/Grilled Chicken Salad.jpg", price: 150 },
+                    { name: "Veggie Wrap with Hummus", image: "images/Veggie Wrap with Hummus.jpg", price: 100 },
+                    { name: "Veggie-Loaded Brown Rice Bowl", image: "images/Veggie-Loaded Brown Rice Bowl.jpg", price: 150 },
+                    { name: "Oats Upma", image: "images/Oats Upma.jpg", price: 80 },
+                    { name: "Moong Dal Khichdi", image: "images/Moong Dal Khichdi.jpg", price: 150 },
+                    { name: "Avocado and Tomato Salad", image: "images/Avocado and Tomato Salad.jpg", price: 100 },
+                    { name: "Rice Paper Rolls", image: "images/Rice Paper Rolls.jpg", price: 150 },
+                    { name: "Chana Salad", image: "images/Chana Salad.jpg", price: 80 },
+                    { name: "Sprouted Moong Salad", image: "images/Sprouted Moong Salad.jpg", price: 150 },
+                    { name: "Sweet Potato Chaat", image: "images/Sweet Potato Chaat.jpg", price: 100 },
+                    { name: "Ragi Roti", image: "images/Ragi Roti.jpg", price: 150 }
+                
+                ]
+            };
+
+            function createFoodItem(foodItem) {
+                const foodItemElement = document.createElement('div');
+                foodItemElement.classList.add('food-item');
+                foodItemElement.innerHTML = `
+                    <img src="${foodItem.image}" alt="${foodItem.name}">
+                    <h3>${foodItem.name}</h3>
+                    <p>Price: Rs ${foodItem.price}</p>
+                    <button class="add-to-cart" data-name="${foodItem.name}" data-price="${foodItem.price}" data-image="${foodItem.image}">Add to Cart</button>
+                `;
+                return foodItemElement;
+            }
+
+            const foodItemsList = foodItems[category] || [];
+            const foodItemsContainer = document.getElementById('foodItemsContainer');
+
+            if (foodItemsList.length > 0) {
+                foodItemsList.forEach(foodItem => {
+                    foodItemsContainer.appendChild(createFoodItem(foodItem));
+                });
+            } else {
+                foodItemsContainer.innerHTML = "<p>No food items available for this category.</p>";
+            }
+
+            document.addEventListener("click", function (event) {
+                if (event.target.classList.contains("add-to-cart")) {
+                    const name = event.target.dataset.name;
+                    const price = parseFloat(event.target.dataset.price);
+                    const image = event.target.dataset.image;
+
+                    let cart = JSON.parse(sessionStorage.getItem('cart')) || [];
+
+                    const existingItem = cart.find(item => item.name === name);
+                    if (existingItem) {
+                        existingItem.quantity += 1;
+                    } else {
+                        cart.push({ name, price, image, quantity: 1 });
+                    }
+
+                    sessionStorage.setItem('cart', JSON.stringify(cart));
+                    alert(`${name} has been added to your cart!`);
+                }
+            });
+            const loggedInUser = sessionStorage.getItem("loggedInUser");
+            const userEmail = sessionStorage.getItem("userEmail");
+
+            if (!loggedInUser || !userEmail) {
+                // Redirect to login page with message
+                alert("You must be logged in to place an order!");
+                window.location.href = "login.html";
+                return;
+            }
+
+        });
+    </script>
+</body>
+
+</html>

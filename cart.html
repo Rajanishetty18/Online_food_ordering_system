@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cart</title>
+  <link rel="stylesheet" href="cart.css" />
+</head>
+
+<body>
+  <div class="navbar">
+    <a href="home.html" class="nav-link">Home</a>
+    <a href="categories.html" class="nav-link">Categories</a>
+    <a href="cart.html" class="nav-link active">Cart</a>
+    <a href="login.html" id="logoutBtn" class="nav-link">Logout</a>
+  </div>
+  <div class="background-image"></div>
+
+  <div class="cart-container" id="cartSection">
+    <h2>Your Shopping Cart</h2>
+    <div class="cart-items-list" id="cartItemsContainer"></div>
+
+    <div class="cart-summary">
+      <h3>Total: Rs <span id="totalPrice">0.00</span></h3>
+
+      <div class="table-number-input">
+        <label for="tableNumber">Enter Your Table Number:</label>
+        <input type="number" id="tableNumber" placeholder="e.g., 5" min="1" required>
+      </div>
+      
+      <div class="phone-number-input">
+        <label for="phone_number">Enter Your Phone Number:</label>
+        <input type="tel" id="phone_number" placeholder="e.g., 9876543210" required pattern="[0-9]{10}">
+      </div>
+      
+      <button id="PlaceOrderBtn" class="btn-place-order">Place Order</button>
+    </div>
+  </div>
+
+  <!-- Order Success Section -->
+  <div class="order-success hidden" id="orderSuccess">
+    <h2>🎉 Thank you for your order!</h2>
+    <p>Your delicious food is being prepared and will be served to your table shortly.</p>
+    <p>Feel free to explore more items or relax while we take care of the rest. 😊</p>
+    <div class="success-buttons">
+      <a href="categories.html" class="btn-explore">🍽️ Explore More</a>
+      <a href="home.html" class="btn-home">🏠 Go to Home</a>
+    </div>
+  </div>
+
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const cartItemsContainer = document.getElementById("cartItemsContainer");
+      const totalPriceElement = document.getElementById("totalPrice");
+      const orderConfirmation = document.getElementById("orderConfirmation");
+      let cart = JSON.parse(sessionStorage.getItem("cart")) || [];
+
+      function renderCart() {
+        cartItemsContainer.innerHTML = "";
+        let totalPrice = 0;
+
+        if (cart.length === 0) {
+          cartItemsContainer.innerHTML = "<p>Your cart is empty.</p>";
+          totalPriceElement.textContent = "0.00";
+          return;
+        }
+
+        cart.forEach((item, index) => {
+          let itemPrice = parseFloat(item.price);
+          if (isNaN(itemPrice)) itemPrice = 0;
+          let totalItemPrice = itemPrice * item.quantity;
+          totalPrice += totalItemPrice;
+
+          const cartItemElement = document.createElement("div");
+          cartItemElement.classList.add("cart-item");
+          cartItemElement.innerHTML = `
+          <img src="${item.image}" alt="${item.name}" class="cart-item-img" />
+          <div class="cart-item-details">
+            <div class="item-name">${item.name} - Rs ${itemPrice.toFixed(2)}</div>
+            <div class="item-qty">Quantity: ${item.quantity}</div>
+          </div>
+          <button class="remove-item" data-index="${index}">Remove</button>                                                                                                                 
+        `;
+
+          cartItemsContainer.appendChild(cartItemElement);
+        });
+
+        totalPriceElement.textContent = totalPrice.toFixed(2);
+      }
+
+      cartItemsContainer.addEventListener("click", function (event) {
+        if (event.target.classList.contains("remove-item")) {
+          let itemIndex = parseInt(event.target.getAttribute("data-index"), 10);
+          if (!isNaN(itemIndex)) {
+            cart.splice(itemIndex, 1);
+            sessionStorage.setItem("cart", JSON.stringify(cart));
+            renderCart();
+          }
+        }
+      });
+
+      document.getElementById("PlaceOrderBtn").addEventListener("click", function () {
+        const tableNumber = document.getElementById("tableNumber").value;
+        if (!tableNumber) {
+          alert("Please enter your table number.");
+          return;
+        }
+        const phone_number = document.getElementById("phone_number").value;
+        if (!phone_number) {
+          alert("Please enter your phone number.");
+          return;
+        }
+        const orderDetails = cart.map(item => ({
+          name: item.name,
+          price: parseFloat(item.price),
+          quantity: item.quantity || 1,
+        }));
+
+        const totalAmount = orderDetails.reduce((sum, item) => sum + item.price * item.quantity, 0).toFixed(2);
+        const loggedInUser = sessionStorage.getItem("loggedInUser");
+        const userEmail = sessionStorage.getItem("userEmail");
+
+        if (!loggedInUser || !userEmail) {
+          alert("User not logged in!");
+          window.location.href = "login.html";
+          return;
+        }
+
+        fetch("http://localhost:3000/place-order", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            orderDetails,
+            totalAmount,
+            username: loggedInUser,
+            email: userEmail,
+            tableNumber: tableNumber,
+            phone_number: phone_number
+          })
+        })
+          .then(async response => {
+            const data = await response.json();
+            if (response.ok && data.success) {
+              sessionStorage.removeItem("cart");
+
+              // Hide cart and navbar
+              document.querySelector(".navbar").style.display = "none";
+              document.getElementById("cartSection").style.display = "none";
+
+              // Show success message
+              document.getElementById("orderSuccess").classList.remove("hidden");
+            } else {
+              console.error("Order failed:", data);
+              alert("Error placing order: " + (data.error || "Unknown error"));
+            }
+
+          })
+          .catch(error => {
+            alert("Error: " + error.message);
+          });
+      });
+
+      renderCart();
+    });
+  </script>
+</body>
+
+</html>

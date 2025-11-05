@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Dashboard</title>
+  <link rel="stylesheet" href="admin.css">
+</head>
+
+<body>
+  <h1>Admin Dashboard</h1>
+  <button id="logoutBtn" class="logout">Logout</button>
+  <div id="pendingOrdersSection">
+    <h2>Pending Orders</h2>
+    <div class="orders-wrapper" id="pendingOrdersContainer"></div>
+  </div>
+  <div id="deliveredOrdersSection">
+    <h2>Delivered Orders</h2>
+    <div class="orders-wrapper" id="deliveredOrdersContainer"></div>
+  </div>
+  <div class="background-image"></div>
+  <script>
+    document.addEventListener("DOMContentLoaded", async () => {
+
+      // Make sure only admin can access this page
+      const user = sessionStorage.getItem("loggedInUser");
+      const email = sessionStorage.getItem("userEmail");
+      if (!user || email !== "admin@example.com") {
+        alert("You must be logged in as admin to access this page!");
+        window.location.href = "login.html";  
+        return;
+      }
+
+      // Fetch the orders from backend and categorize them into pending/delivered
+      const fetchOrders = async () => {
+        try {
+          const response = await fetch("http://localhost:3000/get-orders");
+          if (!response.ok) throw new Error("Failed to fetch orders.");
+          const orders = await response.json();
+          const pendingContainer = document.getElementById("pendingOrdersContainer");
+          const deliveredContainer = document.getElementById("deliveredOrdersContainer");
+
+          // Clear previous orders if any
+          pendingContainer.innerHTML = "";
+          deliveredContainer.innerHTML = "";
+
+          // If no orders exist
+          if (orders.length === 0) {
+            pendingContainer.innerHTML = "<p>No pending orders.</p>";
+            deliveredContainer.innerHTML = "<p>No delivered orders.</p>";
+            return;
+          }
+
+          // Group items by order ID
+          const grouped = {};
+          orders.forEach(order => {
+            if (!grouped[order.order_id]) {
+              grouped[order.order_id] = {
+                customer: order.customer,
+                total: order.total_amount,
+                status: order.status,
+                table: order.table_number,
+                phone: order.phone_number,
+                items: []
+              };
+            }
+            grouped[order.order_id].items.push(`${order.item_name} x ${order.quantity}`);
+          });
+
+          //Generate order cards dynamically
+          for (const id in grouped) {
+            const order = grouped[id];
+            const card = document.createElement("div");
+            card.className = `order-card ${order.status}`;
+            card.innerHTML = `
+              <h3>Order ID: ${id}</h3>
+              <p><strong>Customer:</strong> ${order.customer}</p>
+              <p><strong>Phone:</strong> ${order.phone}</p>
+              <p><strong>Table No:</strong> ${order.table}</p>
+              <p><strong>Items:</strong> ${order.items.join(', ')}</p>
+              <p><strong>Total:</strong> ₹${order.total}</p>
+              <p><strong>Status:</strong> ${order.status}</p>
+            `;
+
+            // Action buttons container
+            const actions = document.createElement("div");
+            actions.className = "order-actions";
+
+            // Show 'Mark as Delivered' button only if not delivered yet
+            if (order.status !== "delivered") {
+              const completeBtn = document.createElement("button");
+              completeBtn.textContent = "Mark as Delivered";
+              completeBtn.className = "complete-btn";
+              completeBtn.onclick = () => updateOrderStatus(id, "delivered");
+              actions.appendChild(completeBtn);
+            }
+
+            // Delete button
+            const deleteBtn = document.createElement("button");
+            deleteBtn.textContent = "Delete";
+            deleteBtn.className = "delete-btn";
+            deleteBtn.onclick = () => deleteOrder(id);
+            actions.appendChild(deleteBtn);
+
+            card.appendChild(actions);
+
+            // Append card to appropriate section
+            if (order.status === "delivered") {
+              deliveredContainer.appendChild(card);
+            } else {
+              pendingContainer.appendChild(card);
+            }
+          }
+        } catch (error) {
+          console.error("Error fetching orders:", error);
+        }
+      };
+
+      // Update order status to 'delivered'
+      window.updateOrderStatus = async function (id, newStatus) {
+        try {
+          const response = await fetch(`http://localhost:3000/api/orders/update/${id}`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ status: newStatus })
+          });
+
+          if (!response.ok) throw new Error("Failed to update order status.");
+          alert("Order status updated!");
+          fetchOrders(); // refresh order list
+        } catch (error) {
+          alert("Error: " + error.message);
+        }
+      };
+
+      // Delete an order completely
+      window.deleteOrder = async function (id) {
+        try {
+          const response = await fetch(`http://localhost:3000/api/orders/delete/${id}`, {
+            method: "DELETE"
+          });
+
+          if (!response.ok) throw new Error("Failed to delete order.");
+          alert("Order deleted!");
+          fetchOrders(); // refresh order list
+        } catch (error) {
+          alert("Error: " + error.message);
+        }
+      };
+
+      
+
+      // Initial order fetch on load
+      fetchOrders();
+    });
+  </script>
+  <script src="script.js"></script>
+</body>
+
+</html>

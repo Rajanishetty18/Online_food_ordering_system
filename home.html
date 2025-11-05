@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Home</title>
+    <link rel="stylesheet" href="home.css">
+</head>
+<body>
+    <!-- Background Blur Container -->
+    <div class="background-image"></div>
+
+    <!-- Navbar -->
+    <div class="navbar">
+
+        <a href="#" id="logoutBtn" class="nav-link logout">Logout</a>
+    </div>
+
+    <!-- Main Content -->
+    <div class="container">
+        <h2>Welcome, <span id="usernameDisplay"></span>!</h2>
+        <p>Indulge in an unforgettable culinary journey. Explore our categories and order your favorites now!</p>
+        <p class="tagline">Where great food meets convenience.</p>
+    </div>
+    <div class="button-wrapper">
+        <a href="categories.html" class="explore-btn">Explore Categories</a>
+    </div>
+    
+     <!-- Footer -->
+     <footer>
+        <div class="footer-container">
+            <p>Contact us for inquiries or support:</p>
+            <p><a href="mailto:your-email@example.com" class="email-link">shettyrajani1245@gmail.com</a></p>
+        </div>
+    </footer>
+    <div id="toast" class="toast"></div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            let loggedInUser = sessionStorage.getItem("loggedInUser");
+            if (!loggedInUser) {
+                
+                window.location.href = "index.html";
+            } else {
+                const currentHour = new Date().getHours();
+        const greeting = currentHour < 12 ? "Good morning" :
+                         currentHour < 18 ? "Good afternoon" : "Good evening";
+        document.getElementById("usernameDisplay").innerText = `${greeting}, ${loggedInUser}!`;
+
+            }
+
+            // Logout button functionality
+            const logoutBtn = document.getElementById("logoutBtn");
+            if (logoutBtn) {
+                logoutBtn.addEventListener("click", function () {
+                    sessionStorage.removeItem("loggedInUser");
+                sessionStorage.removeItem("userEmail");
+                sessionStorage.removeItem("userId");
+                alert("You have been logged out!"); 
+                    window.location.href = "index.html"; 
+                });
+            }
+        });
+    </script>
+</body>
+</html>
